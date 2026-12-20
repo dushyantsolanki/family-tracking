@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KinMap — Live Family Tracking PWA
 
-## Getting Started
+A production-ready, **iPhone Maps-style** live family tracking **Progressive Web Application** built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS v4**, **shadcn/ui (Radix primitives)**, and **Leaflet** using open-source map tiles.
 
-First, run the development server:
+## Key Features
+
+- **iPhone Maps Liquid Glass UI** — Frosted translucent bottom sheet (mobile) / floating card (desktop), iOS segmented controls, smooth spring modals, and light/dark mode.
+- **Multi-user live map tracking** — Real-time sync between 2 or more browsers/devices via **Server-Sent Events (SSE)** (`GET /api/stream`).
+- **Live Distance & ETA** — Dashed distance lines with frosted midpoint distance/ETA pills on the map, distance-away badges on pins and member rows, and a dedicated Distance inspector card.
+- **Breadcrumb trailing** — Double-layered route polylines with interactive timestamped waypoint dots showing historical speed, accuracy, and position.
+- **GPS accuracy radius** — Live meter-scaled accuracy circle around each member pin.
+- **Live speed display** — Floating speed pills on each map pin (`km/h` or `mph`), rotating directional heading cone, speedometer readout, max/avg speed, and SVG speed sparkline.
+- **Battery & charging status** — Live `navigator.getBattery()` readings on supported browsers with emerald charging bolt badges and progress bars.
+- **8 Open-Source Map Views** — Switchable via the live thumbnail **Choose Map** sheet:
+  - **Default** (Esri World Topo Map / optional CARTO Voyager)
+  - **Satellite** (Esri World Imagery)
+  - **Hybrid** (Satellite + roads & place labels)
+  - **Terrain** (OpenTopoMap topographic contours)
+  - **Street** (Esri World Street Map)
+  - **OSM** (OpenStreetMap Standard)
+  - **Clean Light** (Esri Light Gray Canvas / optional CARTO Positron)
+  - **Dark Mode** (Esri Dark Gray Canvas / optional CARTO Dark Matter)
+  - **Map Details**: toggleable **Labels**, **Relief** hillshade, and **Transit** rail/metro lines.
+- **Progressive Web App (PWA)** — Web manifest, install prompt, and service worker (`public/sw.js`) with offline map tile caching.
+- **Family Circles & Invite Codes** — Create private circles, share invite links (`/?circle=<id>`), and join via code.
+
+## Quick Start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. The app launches into the pre-seeded **Solanki Family** (`KIN-DEMO`) demo circle with 4 moving family members, live distances, trails, accuracy rings, speeds, and battery/charging states.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## REST API Ingestion
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Push live GPS updates from any device or companion script to `POST /api/locations`:
 
-## Learn More
+```bash
+curl -X POST http://localhost:3000/api/locations \
+  -H "Content-Type: application/json" \
+  -d '{
+    "circleId": "family-demo",
+    "memberId": "dad-phone",
+    "name": "Dad Mobile",
+    "lat": 23.0355,
+    "lng": 72.5485,
+    "accuracyM": 8,
+    "speedKmh": 44,
+    "heading": 128,
+    "batteryLevel": 82,
+    "isCharging": true,
+    "networkType": "5G"
+  }'
+```
 
-To learn more about Next.js, take a look at the following resources:
+## API Endpoints
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/health` | Liveness/health probe |
+| `GET` | `/api/locations?circleId=...` | Fetch circle members & trails |
+| `POST` | `/api/locations` | Ingest live telemetry (validated with Zod) |
+| `DELETE` | `/api/locations/trail` | Clear trails for a circle or specific member |
+| `GET` | `/api/stream?circleId=...` | Real-time Server-Sent Events (SSE) stream |
+| `GET` | `/api/circles` | List active family circles |
+| `POST` | `/api/circles` | Create a new private circle with invite code |
+| `POST` | `/api/circles/join` | Lookup & join circle by invite code |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Production Build & Run
 
-## Deploy on Vercel
+```bash
+npm run build
+npm start
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Environment variables (see `.env.example`):
+- `DATA_FILE_PATH` — Location for atomic JSON store persistence (default `.data/familytracking.json`).
+- `TRACKER_API_KEY` — Optional secret key required on external `POST /api/locations` requests (`x-api-key` or `Authorization: Bearer <key>`).
+- `NEXT_PUBLIC_CARTO_BASEMAPS_KEY` — Optional dedicated CARTO Basemaps key from https://carto.com/basemaps/apikey.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## HTTPS & Geolocation
+
+Modern browsers require **HTTPS** (or `http://localhost`) for Geolocation, Battery API, and PWA Service Worker installation.

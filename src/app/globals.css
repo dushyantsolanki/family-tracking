@@ -1,26 +1,315 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f2f2f7;
+  --foreground: #111114;
+  --card: #ffffff;
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-strong: rgba(255, 255, 255, 0.9);
+  --primary: #007aff;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(118, 118, 128, 0.12);
+  --secondary-foreground: #1c1c1e;
+  --muted: #c7c7cc;
+  --muted-foreground: #6e6e73;
+  --accent: rgba(118, 118, 128, 0.14);
+  --accent-foreground: #111114;
+  --destructive: #ff3b30;
+  --destructive-foreground: #ffffff;
+  --border: rgba(60, 60, 67, 0.13);
+  --ring: #007aff;
+  --ios-green: #34c759;
+  --ios-indigo: #5e5ce6;
+  --ios-orange: #ff9f0a;
+  --ios-red: #ff3b30;
+}
+
+.dark {
+  --background: #000000;
+  --foreground: #f5f5f7;
+  --card: #1c1c1e;
+  --surface: rgba(28, 28, 30, 0.78);
+  --surface-strong: rgba(28, 28, 30, 0.92);
+  --primary: #0a84ff;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(118, 118, 128, 0.24);
+  --secondary-foreground: #f5f5f7;
+  --muted: #3a3a3c;
+  --muted-foreground: #98989f;
+  --accent: rgba(118, 118, 128, 0.28);
+  --accent-foreground: #f5f5f7;
+  --destructive: #ff453a;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.12);
+  --ring: #0a84ff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* iPhone Maps Liquid Glass surfaces */
+.ios-glass {
+  background: var(--surface);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 0.5px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 12px 34px -10px rgba(0, 0, 0, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.dark .ios-glass {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 16px 40px -10px rgba(0, 0, 0, 0.65),
+    0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.ios-glass-strong {
+  background: var(--surface-strong);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 0.5px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 18px 46px -12px rgba(0, 0, 0, 0.26),
+    0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.dark .ios-glass-strong {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 50px -12px rgba(0, 0, 0, 0.72),
+    0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* Custom subtle scrollbars for member panels */
+.hud-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.hud-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.hud-scroll::-webkit-scrollbar-thumb {
+  background: rgba(120, 120, 128, 0.32);
+  border-radius: 9999px;
+}
+.hud-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 120, 128, 0.52);
+}
+
+/* Hide scrollbars on horizontal pill strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Leaflet map refinements */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  background: #e5e5ea;
+  z-index: 1;
+}
+
+.dark .leaflet-container {
+  background: #0a0a0c;
+}
+
+.leaflet-control-attribution {
+  background: var(--surface) !important;
+  color: var(--muted-foreground) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 10px 0 0 0;
+  padding: 2px 8px !important;
+  font-size: 9.5px !important;
+  border-top: 0.5px solid var(--border);
+  border-left: 0.5px solid var(--border);
+}
+
+.leaflet-control-attribution a {
+  color: var(--primary) !important;
+}
+
+.leaflet-control-scale-line {
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border: 1.5px solid var(--foreground) !important;
+  border-top: none !important;
+  backdrop-filter: blur(12px);
+  border-radius: 0 0 4px 4px;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace !important;
+  font-size: 9.5px !important;
+  font-weight: 600 !important;
+  padding: 1px 6px !important;
+  opacity: 0.88;
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--surface-strong) !important;
+  color: var(--foreground) !important;
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 0.5px solid var(--border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 22px 44px -10px rgba(0, 0, 0, 0.28) !important;
+  padding: 0 !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  width: auto !important;
+}
+
+.leaflet-popup-tip {
+  background: var(--card) !important;
+  border: 0.5px solid var(--border) !important;
+}
+
+.leaflet-popup-close-button {
+  color: var(--muted-foreground) !important;
+  top: 10px !important;
+  right: 12px !important;
+  font-size: 18px !important;
+}
+
+.leaflet-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Animated live GPS member beacon */
+@keyframes gpsPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  75% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.gps-pulse-ring {
+  animation: gpsPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Smooth transition for moving Leaflet markers */
+.kinmap-smooth-marker {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Subtle entry animations */
+@keyframes iosSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-hud-in {
+  animation: iosSheetIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth iOS modal open/close animations */
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modalFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes modalSpringIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes modalSpringOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+}
+
+.modal-overlay[data-state="open"] {
+  animation: modalFadeIn 0.2s ease-out forwards;
+}
+.modal-overlay[data-state="closed"] {
+  animation: modalFadeOut 0.16s ease-in forwards;
+}
+.modal-content[data-state="open"] {
+  animation: modalSpringIn 0.26s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+.modal-content[data-state="closed"] {
+  animation: modalSpringOut 0.16s ease-in forwards;
+}
+
+/* Safe area padding for iOS notch / home indicator */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
 }
