@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { DEMO_CIRCLE_ID } from "@/lib/server/seed";
+import { DEFAULT_CIRCLE_ID } from "@/lib/server/seed";
 import { checkRateLimit, getCircleSnapshot, upsertMemberLocation } from "@/lib/server/store";
 import { locationPostSchema } from "@/lib/validation";
 
@@ -20,9 +20,9 @@ function isAuthorizedExternalWrite(req: NextRequest): boolean {
 }
 
 export async function GET(req: NextRequest) {
-  const circleId = req.nextUrl.searchParams.get("circleId") || DEMO_CIRCLE_ID;
+  const circleId = req.nextUrl.searchParams.get("circleId") || DEFAULT_CIRCLE_ID;
   try {
-    const snapshot = getCircleSnapshot(circleId);
+    const snapshot = await getCircleSnapshot(circleId);
     return NextResponse.json(snapshot, {
       headers: {
         "Cache-Control": "no-store, no-cache, must-revalidate",
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = upsertMemberLocation(parsed.data);
+    const result = await upsertMemberLocation(parsed.data);
     return NextResponse.json({ ok: true, ...result }, { status: 200 });
   } catch (err) {
     if (err instanceof Error && err.message === "CIRCLE_FULL") {

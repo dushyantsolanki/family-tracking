@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid invite code format" }, { status: 400 });
   }
 
-  const circle = getCircleByInviteCode(parsed.data.inviteCode);
+  const circle = await getCircleByInviteCode(parsed.data.inviteCode);
   if (!circle) {
     return NextResponse.json({ error: "No family circle found for that invite code" }, { status: 404 });
   }

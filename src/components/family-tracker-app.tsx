@@ -10,8 +10,6 @@ import {
   Minus,
   Moon,
   Navigation,
-  Pause,
-  Play,
   Plus,
   Ruler,
   Share2,
@@ -30,7 +28,6 @@ import type { TrackingMapHandle } from "@/components/map/tracking-map";
 import { usePwaInstall } from "@/hooks/use-pwa-install";
 import { useDeviceTracker, type DeviceProfile } from "@/hooks/use-device-tracker";
 import { formatDistance, haversineDistanceM } from "@/lib/geo";
-import { stepSimulatedMember, type SimProgress } from "@/lib/simulation";
 import type {
   CircleSnapshot,
   FamilyCircle,
@@ -57,7 +54,7 @@ const TrackingMap = dynamic(
   }
 );
 
-const DEFAULT_CIRCLE_ID = "family-demo";
+const DEFAULT_CIRCLE_ID = "family-home";
 
 const DEFAULT_LAYERS: MapLayerSettings = {
   showTrails: true,
@@ -101,15 +98,13 @@ export function FamilyTrackerApp() {
   const initialCircleParam = searchParams.get("circle") || DEFAULT_CIRCLE_ID;
 
   const mapRef = useRef<TrackingMapHandle | null>(null);
-  const simProgressRef = useRef<Record<string, SimProgress>>({});
 
   const [circleId, setCircleId] = useState(initialCircleParam);
   const [activeCircle, setActiveCircle] = useState<FamilyCircle>(() => ({
     id: initialCircleParam,
     name: "Solanki Family",
-    inviteCode: "KIN-DEMO",
+    inviteCode: "KIN-HOME",
     createdAt: 0,
-    isDemo: initialCircleParam === DEFAULT_CIRCLE_ID,
     centerLat: 23.0355,
     centerLng: 72.5485,
   }));
@@ -122,7 +117,6 @@ export function FamilyTrackerApp() {
   const [layers, setLayers] = useState<MapLayerSettings>(DEFAULT_LAYERS);
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
   const [circleModalOpen, setCircleModalOpen] = useState(false);
-  const [simEnabled, setSimEnabled] = useState(true);
   const [sseState, setSseState] = useState<"connecting" | "live" | "reconnecting">("connecting");
   const [now, setNow] = useState(() => Date.now());
   const [profile, setProfile] = useState<DeviceProfile>({
@@ -292,21 +286,6 @@ export function FamilyTrackerApp() {
       if (retryTimer) clearTimeout(retryTimer);
     };
   }, [circleId]);
-
-  // Smooth demo movement simulation loop
-  useEffect(() => {
-    if (!simEnabled || !activeCircle.isDemo) return;
-    const timer = setInterval(() => {
-      setMembers((prev) =>
-        prev.map((m) => {
-          if (!m.isSimulated) return m;
-          const next = stepSimulatedMember(m, simProgressRef.current);
-          return next ?? m;
-        })
-      );
-    }, 2400);
-    return () => clearInterval(timer);
-  }, [simEnabled, activeCircle.isDemo]);
 
   const filteredMembers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -627,30 +606,8 @@ export function FamilyTrackerApp() {
             </Tooltip>
           </div>
 
-          {/* Compact Secondary Capsule: Sim, Invite, Theme */}
+          {/* Compact Secondary Capsule: Invite, Theme */}
           <div className="ios-glass flex flex-col overflow-hidden rounded-[20px] divide-y divide-border/70">
-            {activeCircle.isDemo && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => setSimEnabled((v) => !v)}
-                    className="flex h-10 w-11 items-center justify-center hover:bg-accent transition-colors cursor-pointer"
-                    aria-label={simEnabled ? "Pause simulation" : "Resume simulation"}
-                  >
-                    {simEnabled ? (
-                      <Pause className="h-4 w-4 text-amber-500" />
-                    ) : (
-                      <Play className="h-4 w-4 text-emerald-500" />
-                    )}
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="left">
-                  {simEnabled ? "Pause Demo Simulation" : "Resume Demo Simulation"}
-                </TooltipContent>
-              </Tooltip>
-            )}
-
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -737,6 +694,8 @@ export function FamilyTrackerApp() {
           onSearchChange={setSearchQuery}
           profileName={profile.name}
           profileColor={profile.color}
+          isSharing={tracker.isSharing}
+          onStartSharing={tracker.startSharing}
           onOpenCircleModal={() => setCircleModalOpen(true)}
           layers={layers}
           onToggleLayer={toggleLayer}

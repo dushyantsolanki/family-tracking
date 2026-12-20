@@ -261,7 +261,7 @@ export function CircleModal({
                   </label>
                   <div className="flex gap-2">
                     <Input
-                      placeholder="KIN-DEMO"
+                      placeholder="KIN-HOME"
                       value={joinCode}
                       onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                       className="h-9 rounded-full bg-secondary/70 border-transparent font-mono text-xs uppercase tracking-wider"

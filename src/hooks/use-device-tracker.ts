@@ -161,7 +161,6 @@ export function useDeviceTracker({
       downlinkMbps: conn?.downlink ?? null,
       rttMs: conn?.rtt ?? null,
       source: "browser",
-      isSimulated: false,
       placeLabel: "Live GPS Signal",
       timestamp: now,
     };

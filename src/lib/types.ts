@@ -41,8 +41,7 @@ export interface MemberLocation {
   networkType: NetworkGeneration;
   downlinkMbps: number | null;
   rttMs: number | null;
-  isSimulated: boolean;
-  source: "browser" | "api" | "simulation";
+  source: "browser" | "api";
   placeLabel: string | null;
   updatedAt: number;
   trail: TrailPoint[];
@@ -53,7 +52,6 @@ export interface FamilyCircle {
   name: string;
   inviteCode: string;
   createdAt: number;
-  isDemo: boolean;
   centerLat: number;
   centerLng: number;
 }
@@ -96,8 +94,7 @@ export interface TelemetryPayload {
   downlinkMbps?: number | null;
   rttMs?: number | null;
   placeLabel?: string | null;
-  source?: "browser" | "api" | "simulation";
-  isSimulated?: boolean;
+  source?: "browser" | "api";
   timestamp?: number;
 }
 

@@ -31,7 +31,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. The app launches into the pre-seeded **Solanki Family** (`KIN-DEMO`) demo circle with 4 moving family members, live distances, trails, accuracy rings, speeds, and battery/charging states.
+Open `http://localhost:3000`. The app launches directly into your **Solanki Family** (`KIN-HOME`) MongoDB-backed circle — tap the **GPS arrow** (or **Share My GPS**) to broadcast your real location, and share the invite link with family members to track together live.
 
 ## REST API Ingestion
 
@@ -41,7 +41,7 @@ Push live GPS updates from any device or companion script to `POST /api/location
 curl -X POST http://localhost:3000/api/locations \
   -H "Content-Type: application/json" \
   -d '{
-    "circleId": "family-demo",
+    "circleId": "family-home",
     "memberId": "dad-phone",
     "name": "Dad Mobile",
     "lat": 23.0355,
@@ -76,7 +76,8 @@ npm start
 ```
 
 Environment variables (see `.env.example`):
-- `DATA_FILE_PATH` — Location for atomic JSON store persistence (default `.data/familytracking.json`).
+- `MONGODB_URI` — MongoDB connection string (Atlas or self-hosted).
+- `MONGODB_DB_NAME` — Optional database name override (defaults to `familytracking`).
 - `TRACKER_API_KEY` — Optional secret key required on external `POST /api/locations` requests (`x-api-key` or `Authorization: Bearer <key>`).
 - `NEXT_PUBLIC_CARTO_BASEMAPS_KEY` — Optional dedicated CARTO Basemaps key from https://carto.com/basemaps/apikey.
 

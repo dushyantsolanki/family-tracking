@@ -48,6 +48,8 @@ interface MemberPanelProps {
   onSearchChange: (q: string) => void;
   profileName: string;
   profileColor: string;
+  isSharing: boolean;
+  onStartSharing: () => void;
   onOpenCircleModal: () => void;
   layers: MapLayerSettings;
   onToggleLayer: (
@@ -85,6 +87,8 @@ export function MemberPanel({
   onSearchChange,
   profileName,
   profileColor,
+  isSharing,
+  onStartSharing,
   onOpenCircleModal,
   layers,
   onToggleLayer,
@@ -327,7 +331,39 @@ export function MemberPanel({
           </div>
 
           <div className="rounded-[20px] bg-card/85 overflow-hidden divide-y divide-border/60 ring-1 ring-border/50">
-            {members.length === 0 ? (
+            {allMembers.length === 0 ? (
+              <div className="px-4 py-7 text-center space-y-3">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/12 text-primary">
+                  <Navigation className="h-5 w-5" />
+                </div>
+                <div className="space-y-1">
+                  <div className="text-[14px] font-bold tracking-tight">No Live Devices Yet</div>
+                  <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+                    Start sharing your real GPS location or invite family members to track live
+                    distance, speed, accuracy &amp; battery.
+                  </p>
+                </div>
+                <div className="flex items-center justify-center gap-2 pt-1">
+                  <Button
+                    size="sm"
+                    onClick={onStartSharing}
+                    disabled={isSharing}
+                    className="rounded-full h-9 px-4 text-xs font-bold"
+                  >
+                    <Navigation className="h-3.5 w-3.5" />
+                    {isSharing ? "Sharing GPS…" : "Share My GPS"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={onOpenCircleModal}
+                    className="rounded-full h-9 px-4 text-xs font-bold"
+                  >
+                    Invite Family
+                  </Button>
+                </div>
+              </div>
+            ) : members.length === 0 ? (
               <div className="px-4 py-8 text-center text-xs text-muted-foreground">
                 No matching family members.
               </div>

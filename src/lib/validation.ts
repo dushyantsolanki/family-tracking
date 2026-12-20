@@ -18,8 +18,7 @@ export const locationPostSchema = z.object({
   downlinkMbps: z.number().min(0).max(10000).nullable().optional(),
   rttMs: z.number().min(0).max(10000).nullable().optional(),
   placeLabel: z.string().max(80).nullable().optional(),
-  source: z.enum(["browser", "api", "simulation"]).optional(),
-  isSimulated: z.boolean().optional(),
+  source: z.enum(["browser", "api"]).optional(),
   timestamp: z.number().int().positive().optional(),
 });
 

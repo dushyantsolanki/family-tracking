@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { DEMO_CIRCLE_ID } from "@/lib/server/seed";
+import { DEFAULT_CIRCLE_ID } from "@/lib/server/seed";
 import { subscribeCircleEvents } from "@/lib/server/event-bus";
 import { getCircleSnapshot } from "@/lib/server/store";
 import type { SSEEvent } from "@/lib/types";
@@ -8,14 +8,21 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(req: NextRequest) {
-  const circleId = req.nextUrl.searchParams.get("circleId") || DEMO_CIRCLE_ID;
+  const circleId = req.nextUrl.searchParams.get("circleId") || DEFAULT_CIRCLE_ID;
 
   let initialSnapshot;
   try {
-    initialSnapshot = getCircleSnapshot(circleId);
-  } catch {
-    return new Response(JSON.stringify({ error: "Circle not found" }), {
-      status: 404,
+    initialSnapshot = await getCircleSnapshot(circleId);
+  } catch (err) {
+    if (err instanceof Error && err.message === "CIRCLE_NOT_FOUND") {
+      return new Response(JSON.stringify({ error: "Circle not found" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    console.error("[GET /api/stream]", err);
+    return new Response(JSON.stringify({ error: "Database unavailable" }), {
+      status: 503,
       headers: { "Content-Type": "application/json" },
     });
   }

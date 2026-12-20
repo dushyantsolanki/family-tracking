@@ -22,6 +22,6 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  clearTrails(parsed.data.circleId, parsed.data.memberId);
+  await clearTrails(parsed.data.circleId, parsed.data.memberId);
   return NextResponse.json({ ok: true });
 }
